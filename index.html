@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Latihan Uji Kompetensi Perencana Ahli Pertama</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f4f8;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            max-width: 950px;
+            width: 100%;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            padding: 30px;
+            position: relative;
+        }
+        h1 {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: #0b3b5c;
+            text-align: center;
+        }
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .login-form input {
+            padding: 12px 16px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        .login-form button {
+            padding: 12px;
+            background: #0b3b5c;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .login-form button:hover {
+            background: #124e77;
+        }
+        .error-msg {
+            color: #c0392b;
+            font-size: 14px;
+            text-align: center;
+            margin-top: 5px;
+            display: none;
+        }
+        .welcome {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .welcome p {
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+        .welcome .user-info {
+            font-weight: 600;
+            color: #0b3b5c;
+        }
+        .btn-start {
+            padding: 14px 40px;
+            background: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 40px;
+            font-size: 20px;
+            cursor: pointer;
+            transition: 0.2s;
+            margin: 10px auto;
+            display: block;
+        }
+        .btn-start:hover {
+            background: #219a52;
+        }
+        .quiz-area, .result-area, .review-area {
+            display: none;
+        }
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        .question-number {
+            font-weight: 700;
+            font-size: 18px;
+            color: #0b3b5c;
+        }
+        .question-text {
+            font-size: 18px;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+        .options label {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 12px 16px;
+            background: #f8fafc;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .options label:hover {
+            background: #edf2f7;
+        }
+        .options input[type="radio"] {
+            margin-top: 3px;
+            flex-shrink: 0;
+        }
+        .options .selected {
+            background: #dbeafe;
+            border-color: #3b82f6;
+        }
+        .options .correct-answer {
+            background: #d1fae5;
+            border-color: #10b981;
+        }
+        .options .wrong-answer {
+            background: #fee2e2;
+            border-color: #ef4444;
+        }
+        .options .unanswered {
+            background: #fef9c3;
+            border-color: #f59e0b;
+        }
+        .nav-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+            gap: 8px;
+            margin: 20px 0 25px;
+        }
+        .nav-grid button {
+            padding: 8px 0;
+            background: #e2e8f0;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.15s;
+        }
+        .nav-grid button:hover {
+            background: #cbd5e0;
+        }
+        .nav-grid .active {
+            background: #0b3b5c;
+            color: white;
+        }
+        .nav-grid .answered {
+            background: #27ae60;
+            color: white;
+        }
+        .nav-grid .answered.active {
+            background: #0b3b5c;
+        }
+        .nav-grid .wrong {
+            background: #ef4444;
+            color: white;
+        }
+        .nav-grid .wrong.active {
+            background: #0b3b5c;
+        }
+        .nav-grid .unanswered-nav {
+            background: #f59e0b;
+            color: white;
+        }
+        .quiz-actions {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+        .quiz-actions button {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-prev {
+            background: #94a3b8;
+            color: white;
+        }
+        .btn-prev:hover {
+            background: #7f8fa3;
+        }
+        .btn-next {
+            background: #0b3b5c;
+            color: white;
+        }
+        .btn-next:hover {
+            background: #124e77;
+        }
+        .btn-submit {
+            background: #e67e22;
+            color: white;
+        }
+        .btn-submit:hover {
+            background: #d35400;
+        }
+        .result-area {
+            text-align: center;
+            padding: 30px 0;
+        }
+        .result-area .score-big {
+            font-size: 60px;
+            font-weight: 700;
+            color: #0b3b5c;
+            margin: 10px 0;
+        }
+        .result-area .score-detail {
+            font-size: 18px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+        .result-area .score-detail span {
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+        .score-correct { background: #d1fae5; color: #065f46; }
+        .score-wrong { background: #fee2e2; color: #991b1b; }
+        .score-unanswered { background: #fef9c3; color: #92400e; }
+        .btn-review {
+            padding: 14px 40px;
+            background: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 40px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: 0.2s;
+            margin: 10px 5px;
+        }
+        .btn-review:hover {
+            background: #2563eb;
+        }
+        .btn-back {
+            padding: 14px 40px;
+            background: #0b3b5c;
+            color: white;
+            border: none;
+            border-radius: 40px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: 0.2s;
+            margin: 10px 5px;
+        }
+        .btn-back:hover {
+            background: #124e77;
+        }
+        .footer {
+            margin-top: 30px;
+            text-align: center;
+            color: #64748b;
+            font-size: 14px;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 20px;
+            width: 100%;
+        }
+        .timer {
+            font-size: 18px;
+            font-weight: 600;
+            color: #e67e22;
+        }
+        .review-area {
+            padding: 20px 0;
+        }
+        .review-area .explanation {
+            background: #f1f5f9;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-left: 4px solid #3b82f6;
+            text-align: left;
+        }
+        .review-area .explanation .source {
+            font-weight: 600;
+            color: #0b3b5c;
+        }
+        .review-area .explanation .reason {
+            margin-top: 5px;
+            color: #334155;
+        }
+        .review-area .status-badge {
+            display: inline-block;
+            padding: 4px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        .badge-correct { background: #d1fae5; color: #065f46; }
+        .badge-wrong { background: #fee2e2; color: #991b1b; }
+        .badge-unanswered { background: #fef9c3; color: #92400e; }
+        .review-nav {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        .review-nav button {
+            padding: 8px 18px;
+            border: none;
+            border-radius: 6px;
+            background: #e2e8f0;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .review-nav button.active-review {
+            background: #0b3b5c;
+            color: white;
+        }
+        @media (max-width: 600px) {
+            .container { padding: 20px; }
+            .nav-grid { grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); }
+            .result-area .score-detail { gap: 10px; }
+        }
+        .hidden { display: none; }
+        .flex-center { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+    </style>
+</head>
+<body>
+<div class="container" id="app">
+    <!-- LOGIN -->
+    <div id="loginArea">
+        <h1>🔐 Login</h1>
+        <form class="login-form" id="loginForm">
+            <input type="text" id="namaInput" placeholder="Nama Lengkap" required />
+            <input type="text" id="nipInput" placeholder="NIP" required />
+            <input type="password" id="passwordInput" placeholder="Password" required />
+            <button type="submit">Masuk</button>
+            <div class="error-msg" id="loginError">Password salah! Gunakan: latihan</div>
+        </form>
+    </div>
+
+    <!-- WELCOME + START -->
+    <div id="welcomeArea" style="display:none;">
+        <div class="welcome">
+            <h1>👋 Selamat Datang, <span id="displayNama" class="user-info"></span></h1>
+            <p>NIP: <span id="displayNip"></span></p>
+            <p style="margin-top:20px; font-size:16px; color:#475569;">Latihan terdiri dari <strong>70 soal</strong> dari total 105 soal.<br>Soal akan diacak setiap kali mulai.</p>
+        </div>
+        <button class="btn-start" id="btnStart">🚀 Mulai Latihan</button>
+    </div>
+
+    <!-- QUIZ -->
+    <div id="quizArea" class="quiz-area">
+        <div class="question-header">
+            <span class="question-number" id="questionNumber">Soal 1 / 70</span>
+            <span class="timer" id="timerDisplay">⏱ 120:00</span>
+        </div>
+        <div class="question-text" id="questionText">...</div>
+        <div class="options" id="optionsContainer"></div>
+        <div class="nav-grid" id="navGrid"></div>
+        <div class="quiz-actions">
+            <button class="btn-prev" id="btnPrev">◀ Sebelumnya</button>
+            <button class="btn-next" id="btnNext">Berikutnya ▶</button>
+            <button class="btn-submit" id="btnSubmit">✅ Selesai</button>
+        </div>
+    </div>
+
+    <!-- RESULT -->
+    <div id="resultArea" class="result-area">
+        <h1>🏁 Latihan Selesai</h1>
+        <div class="score-big" id="scoreDisplay">0</div>
+        <div class="score-detail" id="scoreDetail"></div>
+        <div class="flex-center">
+            <button class="btn-review" id="btnReview">📖 Lihat Pembahasan</button>
+            <button class="btn-back" id="btnBackFromResult">🔙 Kembali ke Awal</button>
+        </div>
+    </div>
+
+    <!-- REVIEW -->
+    <div id="reviewArea" class="review-area">
+        <h1>📖 Pembahasan Soal</h1>
+        <div class="question-header">
+            <span class="question-number" id="reviewQuestionNumber">Soal 1 / 70</span>
+            <span id="reviewStatusBadge" class="status-badge"></span>
+        </div>
+        <div class="question-text" id="reviewQuestionText">...</div>
+        <div class="options" id="reviewOptionsContainer"></div>
+        <div class="explanation" id="reviewExplanation">
+            <div class="source">📚 Sumber: <span id="reviewSource"></span></div>
+            <div class="reason">💡 Alasan: <span id="reviewReason"></span></div>
+        </div>
+        <div class="review-nav" id="reviewNavGrid"></div>
+        <div class="flex-center" style="margin-top:20px;">
+            <button class="btn-back" id="btnBackFromReview">🔙 Kembali ke Hasil</button>
+        </div>
+    </div>
+
+    <div class="footer">by GZA</div>
+</div>
+
+<script>
+    // ============================================================
+    //  SOAL (105 soal) dengan SUMBER dan ALASAN
+    // ============================================================
+    const ALL_QUESTIONS = [
+        // --- SISTEM PERENCANAAN PEMBANGUNAN NASIONAL (1-15) ---
+        { question: "Tujuan utama Sistem Perencanaan Pembangunan Nasional (SPPN) adalah...", options: ["Menjamin keseragaman rencana antar daerah", "Menjamin keterpaduan, keserasian, dan sinkronisasi pembangunan antar tingkat pemerintahan", "Mengatur pelaksanaan proyek strategis nasional", "Menentukan batas kewenangan pemerintah daerah"], answer: 1, source: "UU No. 25 Tahun 2004", reason: "SPPN bertujuan menjamin keterpaduan, keserasian, dan sinkronisasi pembangunan antar daerah dan pusat." },
+        { question: "Dokumen perencanaan yang menjadi pedoman pembangunan jangka menengah nasional adalah...", options: ["RPJP Nasional", "RPJM Nasional", "RKP", "Renstra K/L"], answer: 1, source: "UU No. 25 Tahun 2004", reason: "RPJM Nasional adalah dokumen perencanaan jangka menengah (5 tahun) yang memuat visi, misi, dan program Presiden." },
+        { question: "Dalam proses perencanaan pembangunan, tahapan pertama yang harus dilakukan adalah...", options: ["Penyusunan program", "Identifikasi masalah dan kebutuhan pembangunan", "Pelaksanaan kegiatan", "Evaluasi hasil pembangunan"], answer: 1, source: "Materi Pembekalan JFP - Guspika", reason: "Identifikasi masalah adalah langkah awal sebelum menyusun solusi. Seperti kata Steve Jobs, 'Jika Anda mendefinisikan masalahnya dengan benar, Anda hampir mendapatkan solusinya'." },
+        { question: "Sinkronisasi antara perencanaan dan penganggaran bertujuan untuk...", options: ["Menjamin efisiensi penggunaan anggaran", "Mempercepat realisasi program", "Menyesuaikan waktu penyusunan dokumen", "Menyederhanakan administrasi"], answer: 0, source: "PP No. 17 Tahun 2017", reason: "Sinkronisasi perencanaan dan penganggaran bertujuan menjamin efisiensi dan efektivitas penggunaan anggaran." },
+        { question: "Jabatan Fungsional Perencana Ahli Pertama memiliki tugas utama...", options: ["Menyusun kebijakan strategis nasional", "Melaksanakan kegiatan perencanaan tingkat dasar", "Mengarahkan perencanaan antar kementerian", "Menilai hasil evaluasi kinerja pembangunan"], answer: 1, source: "PermenPAN-RB No. 4 Tahun 2020", reason: "Perencana Ahli Pertama berperan sebagai Basic Implementatif di bidang perencanaan pembangunan." },
+        { question: "Kepanjangan SPPN adalah...", options: ["Sistem Perencanaan dan Penganggaran Nasional", "Sistem Perencanaan Pembangunan Nasional", "Sinkronisasi Perencanaan dan Pembangunan Nasional", "Sistem Perencanaan dan Pembangunan Nasional"], answer: 1, source: "UU No. 25 Tahun 2004", reason: "SPPN adalah Sistem Perencanaan Pembangunan Nasional." },
+        { question: "Pendekatan perencanaan pembangunan dalam SPPN meliputi...", options: ["Politik-Akademik-Partisipatif-Top Down-Bottom-up", "Politik-Teknokratik-Partisipatif-Top Down-Bottom-up", "Holistik-Teknokratik-Kualitatif-Top down-Bottom-up", "Politik-Teknokratik-Kuantitatif-Top down-Bottom-up"], answer: 1, source: "Materi Pembekalan JFP - Guspika", reason: "Empat pendekatan: Politik, Teknokratik, Partisipatif, serta Top-Down dan Bottom-Up." },
+        { question: "Dalam kerangka SPPN, dokumen Rencana Kerja Pemerintah (RKP) merupakan penjabaran dari...", options: ["RPJP Nasional", "RPJM Nasional", "Renstra K/L", "APBN"], answer: 1, source: "UU No. 25 Tahun 2004", reason: "RKP adalah penjabaran tahunan dari RPJM Nasional." },
+        { question: "Yang dimaksud dengan proses perencanaan teknokratik adalah...", options: ["Perencanaan yang melibatkan masyarakat secara langsung", "Perencanaan yang dilakukan oleh perencana profesional atau lembaga yang secara fungsional melakukan perencanaan", "Perencanaan yang berasal dari usulan masyarakat bawah", "Perencanaan yang ditentukan oleh visi misi kepala daerah terpilih"], answer: 1, source: "Materi Pembekalan JFP - Guspika", reason: "Teknokratik dilakukan oleh perencana profesional menggunakan data dan analisis." },
+        { question: "Berdasarkan UU No. 25 Tahun 2004, dokumen Rencana Pembangunan Jangka Panjang Nasional (RPJPN) ditetapkan dengan...", options: ["Peraturan Presiden", "Undang-Undang", "Peraturan Pemerintah", "Keputusan Menteri"], answer: 1, source: "UU No. 25 Tahun 2004", reason: "RPJP Nasional ditetapkan dengan Undang-Undang, sedangkan RPJM dengan Perpres." },
+        { question: "Tujuan berbangsa dan bernegara sebagaimana tercantum dalam Pembukaan UUD 1945 adalah...", options: ["Melindungi segenap bangsa, memajukan kesejahteraan umum, mencerdaskan kehidupan bangsa, dan ikut melaksanakan ketertiban dunia", "Mewujudkan masyarakat adil dan makmur", "Meningkatkan pertumbuhan ekonomi nasional", "Menjaga stabilitas keamanan nasional"], answer: 0, source: "Pembukaan UUD 1945", reason: "Empat tujuan negara: melindungi, memajukan kesejahteraan, mencerdaskan, dan ikut ketertiban dunia." },
+        { question: "Pendekatan penyusunan perencanaan pembangunan menurut prinsip THIS adalah...", options: ["Tematik, Holistik, Integratif, Sosial", "Tematik, Holistik, Integrasi, Spasial", "Tematik, Holistik, Integratif, Spasial", "Teknokratik, Holistik, Integratif, Spasial"], answer: 2, source: "PP No. 17 Tahun 2017", reason: "THIS: Tematik, Holistik, Integratif, Spasial." },
+        { question: "Dokumen Renstra K/L berpedoman pada...", options: ["RPJP Nasional", "RPJM Nasional", "RKP", "APBN"], answer: 1, source: "UU No. 25 Tahun 2004", reason: "Renstra K/L adalah penjabaran dari RPJM Nasional." },
+        { question: "Proses perencanaan yang melibatkan para pemangku kepentingan pembangunan (stakeholders) disebut...", options: ["Proses Politik", "Proses Teknokratik", "Proses Partisipatif", "Proses Top-Down"], answer: 2, source: "Materi Pembekalan JFP - Guspika", reason: "Partisipatif melibatkan stakeholders melalui Musrenbang." },
+        { question: "Berdasarkan PermenPAN-RB No. 4 Tahun 2020, Perencana Ahli Pertama berperan sebagai...", options: ["Basic Implementatif di bidang perencanaan pembangunan", "Advanced Implementatif di bidang perencanaan pembangunan", "Policy Maker di bidang perencanaan pembangunan", "Supervisor di bidang perencanaan pembangunan"], answer: 0, source: "PermenPAN-RB No. 4 Tahun 2020", reason: "Perencana Ahli Pertama adalah Basic Implementatif (tingkat dasar)." },
+
+        // --- EKONOMI (16-42) ---
+        { question: "PDB dihitung dengan tiga pendekatan, yaitu...", options: ["Produksi, pengeluaran, dan pendapatan", "Produksi, konsumsi, dan investasi", "Pengeluaran, pendapatan, dan tabungan", "Produksi, distribusi, dan konsumsi"], answer: 0, source: "Materi Ekonomi - Ibu Thia", reason: "Tiga pendekatan: produksi (nilai tambah), pengeluaran, dan pendapatan." },
+        { question: "Pertumbuhan ekonomi adalah persentase perubahan dari...", options: ["PDB nominal", "PDB riil (harga konstan)", "Pendapatan per kapita", "Indeks Harga Konsumen"], answer: 1, source: "Materi Ekonomi - Ibu Thia", reason: "Pertumbuhan ekonomi dihitung dari PDB riil (harga konstan)." },
+        { question: "Inflasi adalah persentase kenaikan...", options: ["Jumlah uang beredar", "Harga secara umum", "Tingkat suku bunga", "Nilai tukar mata uang"], answer: 1, source: "Materi Ekonomi - Ibu Thia", reason: "Inflasi adalah kenaikan harga secara umum yang diproksi dengan indeks harga." },
+        { question: "Pengukuran indeks harga yang paling umum digunakan untuk mengukur inflasi adalah...", options: ["Indeks Harga Perdagangan Besar (IHPB)", "Indeks Harga Konsumen (IHK)", "PDB Deflator", "Indeks Harga Produsen"], answer: 1, source: "Materi Ekonomi - Ibu Thia", reason: "IHK/CPI adalah ukuran inflasi yang paling umum digunakan." },
+        { question: "Rumus untuk menghitung ICOR (Incremental Capital Output Ratio) adalah...", options: ["ΔY / ΔK", "ΔK / ΔY", "ΔK × ΔY", "Y / K"], answer: 1, source: "Materi Ekonomi - Ibu Thia", reason: "ICOR = ΔK / ΔY (tambahan investasi dibagi tambahan output)." },
+        { question: "Suatu daerah memiliki jumlah penduduk usia kerja 1.000.000 orang, 650.000 orang bekerja, dan 50.000 orang menganggur. Tingkat Pengangguran Terbuka (TPT) adalah...", options: ["5%", "7,14%", "6,5%", "10%"], answer: 1, source: "Materi Ekonomi - Ibu Thia", reason: "TPT = Penganggur / Angkatan Kerja = 50.000/(650.000+50.000) × 100% = 7,14%." },
+        { question: "Faktor yang memengaruhi inflasi dari sisi permintaan agregat disebut...", options: ["Cost-push inflation", "Demand-pull inflation", "Structural inflation", "Imported inflation"], answer: 1, source: "Materi Ekonomi - Ibu Thia", reason: "Demand-pull inflation terjadi karena peningkatan permintaan agregat." },
+        { question: "Jika nilai tukar rupiah mengalami depresiasi terhadap dolar AS, maka dampak terhadap ekspor adalah...", options: ["Ekspor menurun karena harga barang dalam negeri naik", "Ekspor meningkat karena harga barang Indonesia lebih murah di pasar internasional", "Ekspor tidak berubah", "Ekspor menurun karena permintaan global turun"], answer: 1, source: "Materi Ekonomi - Ibu Thia", reason: "Depresiasi membuat harga ekspor relatif lebih murah, meningkatkan daya saing." },
+        { question: "Berdasarkan hukum permintaan, jika harga suatu barang meningkat, maka...", options: ["Jumlah barang yang diminta meningkat", "Jumlah barang yang diminta menurun", "Jumlah barang yang ditawarkan menurun", "Jumlah barang yang ditawarkan meningkat"], answer: 1, source: "Materi Ekonomi - Ibu Thia", reason: "Hukum permintaan: harga naik → permintaan turun (hubungan negatif)." },
+        { question: "Elastisitas harga permintaan mengukur...", options: ["Persentase perubahan penawaran akibat perubahan harga", "Persentase perubahan permintaan akibat perubahan harga", "Persentase perubahan permintaan akibat perubahan pendapatan", "Persentase perubahan penawaran akibat perubahan teknologi"], answer: 1, source: "Materi Ekonomi - Ibu Thia", reason: "Elastisitas harga permintaan mengukur respons permintaan terhadap perubahan harga." },
+        { question: "Jika harga layanan streaming naik 15% tetapi jumlah pelanggan hanya turun 3%, maka elastisitas harga permintaannya bersifat...", options: ["Elastis", "Inelastis", "Unit elastis", "Elastis sempurna"], answer: 1, source: "Materi Ekonomi - Ibu Thia", reason: "|E| = 3%/15% = 0,2 < 1 → inelastis (permintaan tidak responsif terhadap harga)." },
+        { question: "Kebijakan pemerintah menetapkan harga maksimum di bawah harga keseimbangan akan menyebabkan...", options: ["Surplus barang", "Kekurangan barang (shortage)", "Keseimbangan pasar baru", "Harga pasar menjadi stabil"], answer: 1, source: "Materi Ekonomi - Ibu Thia", reason: "Harga maksimum di bawah keseimbangan menyebabkan excess demand (shortage)." },
+        { question: "Komponen pengeluaran agregat dalam perekonomian terbuka adalah...", options: ["Y = C + I + G", "Y = C + I + G + (X-M)", "Y = C + I + (X-M)", "Y = C + G + (X-M)"], answer: 1, source: "Materi Ekonomi - Ibu Thia", reason: "Y = C + I + G + (X-M) adalah identitas pengeluaran agregat." },
+        { question: "Faktor yang mempengaruhi penawaran suatu barang antara lain...", options: ["Pendapatan masyarakat dan selera", "Harga input/bahan baku dan teknologi", "Jumlah pembeli dan harga barang substitusi", "Selera masyarakat dan ekspektasi masa depan"], answer: 1, source: "Materi Ekonomi - Ibu Thia", reason: "Harga input dan teknologi adalah faktor utama penawaran." },
+        { question: "Jika investasi naik Rp100 triliun dan output naik Rp25 triliun, maka ICOR adalah...", options: ["2", "3", "4", "5"], answer: 2, source: "Materi Ekonomi - Ibu Thia", reason: "ICOR = 100/25 = 4." },
+        { question: "Penduduk yang termasuk angkatan kerja adalah...", options: ["Penduduk usia kerja yang bekerja dan pengangguran", "Seluruh penduduk usia kerja", "Penduduk yang bekerja saja", "Penduduk yang tidak bekerja saja"], answer: 0, source: "Materi Ekonomi - Ibu Thia", reason: "Angkatan kerja = bekerja + pengangguran." },
+        { question: "Jenis pengangguran yang terjadi karena ketidaksesuaian antara keterampilan tenaga kerja dengan kebutuhan pasar kerja disebut...", options: ["Pengangguran friksional", "Pengangguran struktural", "Pengangguran siklikal", "Pengangguran musiman"], answer: 1, source: "Materi Ekonomi - Ibu Thia", reason: "Pengangguran struktural akibat mismatch keterampilan." },
+        { question: "Berdasarkan data BPS, konsumsi rumah tangga tetap menjadi penyumbang terbesar PDB Indonesia. Jika daya beli masyarakat meningkat tetapi kapasitas produksi belum mampu memenuhi permintaan, tekanan inflasi yang paling mungkin terjadi adalah...", options: ["Inflasi struktural", "Cost-push inflation", "Demand-pull inflation", "Imported inflation"], answer: 2, source: "Materi Ekonomi - Ibu Thia", reason: "Permintaan meningkat sementara produksi terbatas → demand-pull inflation." },
+        { question: "PDB nominal adalah nilai produksi barang dan jasa berdasarkan...", options: ["Harga pada tahun dasar", "Harga berlaku saat ini", "Harga rata-rata 5 tahun terakhir", "Harga internasional"], answer: 1, source: "Materi Ekonomi - Ibu Thia", reason: "PDB nominal menggunakan harga berlaku." },
+        { question: "Faktor yang mempengaruhi impor suatu negara antara lain...", options: ["Nilai tukar mata uang dan pendapatan masyarakat dalam negeri", "Pendapatan masyarakat internasional", "Tingkat inflasi global", "Kebijakan fiskal negara lain"], answer: 0, source: "Materi Ekonomi - Ibu Thia", reason: "Impor dipengaruhi oleh nilai tukar dan pendapatan domestik." },
+        { question: "Penetapan tarif impor akan menyebabkan...", options: ["Harga barang impor di pasar dalam negeri turun", "Harga barang impor di pasar dalam negeri naik", "Permintaan impor meningkat", "Nilai ekspor meningkat"], answer: 1, source: "Materi Ekonomi - Ibu Thia", reason: "Tarif meningkatkan harga barang impor, menurunkan permintaan impor." },
+        { question: "LQ (Location Quotient) digunakan untuk...", options: ["Mengukur tingkat inflasi daerah", "Mengetahui apakah suatu sektor ekonomi termasuk sektor basis atau non-basis", "Mengukur tingkat pengangguran daerah", "Menghitung pertumbuhan ekonomi daerah"], answer: 1, source: "Materi Ekonomi - Ibu Thia", reason: "LQ mengidentifikasi sektor basis (unggulan) di suatu daerah." },
+        { question: "Jika LQ > 1, maka sektor tersebut...", options: ["Merupakan sektor non-basis", "Merupakan sektor basis", "Tidak dapat memenuhi kebutuhan lokal", "Hanya dapat memenuhi kebutuhan lokal"], answer: 1, source: "Materi Ekonomi - Ibu Thia", reason: "LQ > 1 berarti sektor basis/unggulan dan berpotensi ekspor." },
+        { question: "RCA (Revealed Comparative Advantage) digunakan untuk mengukur...", options: ["Kinerja ekspor suatu komoditas dari suatu negara", "Tingkat ketimpangan pendapatan", "Indeks Pembangunan Manusia", "Tingkat kemiskinan"], answer: 0, source: "Materi Ekonomi - Ibu Thia", reason: "RCA mengukur keunggulan komparatif ekspor suatu komoditas." },
+        { question: "Dalam arus melingkar kegiatan ekonomi (circular flow), rumah tangga berperan sebagai...", options: ["Produsen barang dan jasa", "Pemilik faktor produksi dan konsumen", "Pengatur kegiatan ekonomi", "Penyedia barang publik"], answer: 1, source: "Materi Ekonomi - Ibu Thia", reason: "Rumah tangga menyediakan faktor produksi dan melakukan konsumsi." },
+        { question: "Jika pemerintah meningkatkan belanja infrastruktur dan komponen pengeluaran lain tidak berubah, maka PDB akan...", options: ["Meningkat karena adanya tambahan pengeluaran pemerintah", "Tidak berubah karena belanja pemerintah bukan komponen PDB", "Menurun karena pemerintah mengurangi tabungan nasional", "Meningkat jika ekspor juga naik"], answer: 0, source: "Materi Ekonomi - Ibu Thia", reason: "Belanja pemerintah (G) adalah komponen PDB, sehingga meningkat." },
+        { question: "Faktor yang menyebabkan cost-push inflation adalah...", options: ["Peningkatan konsumsi masyarakat", "Peningkatan biaya produksi", "Peningkatan belanja pemerintah", "Peningkatan jumlah uang beredar"], answer: 1, source: "Materi Ekonomi - Ibu Thia", reason: "Cost-push inflation terjadi karena kenaikan biaya produksi (misal bahan baku impor)." },
+
+        // --- SOSIAL DAN PEMBANGUNAN PARTISIPATIF (43-64) ---
+        { question: "Perencanaan yang memperhatikan manusia sebagai objek adalah perencanaan yang bersifat...", options: ["Partisipatif", "Bottom up", "Top Down", "Kombinasi Top Down dan Bottom up"], answer: 2, source: "Materi Sosial - Ibu Didit", reason: "Top-down menempatkan masyarakat sebagai objek (social engineering), bukan subjek." },
+        { question: "Perencanaan sosial adalah perencanaan yang...", options: ["Hanya di bidang pendidikan dan kesehatan", "Disesuaikan dengan karakteristik masyarakat serta stakeholders", "Berbasis pada data kuantitatif semata", "Dilakukan oleh pemerintah tanpa melibatkan masyarakat"], answer: 1, source: "Materi Sosial - Ibu Didit", reason: "Perencanaan sosial memperhatikan karakteristik dan stakeholders." },
+        { question: "Dalam pendekatan Participatory Rural Appraisal (PRA), masyarakat berperan sebagai...", options: ["Objek penelitian", "Sumber informasi pasif", "Pelaku/subjek yang menganalisis kondisi mereka sendiri", "Penerima program dari luar"], answer: 2, source: "Materi Sosial - Ibu Didit", reason: "PRA menempatkan masyarakat sebagai subjek yang menganalisis kondisi mereka." },
+        { question: "Teknik \"5 Whys\" pertama kali diperkenalkan oleh...", options: ["Toyota", "Honda", "Sony", "Samsung"], answer: 0, source: "Materi Teknis - Guspika", reason: "5 Whys dikembangkan oleh Sakichi Toyoda dari Toyota." },
+        { question: "Tujuan utama community development adalah agar masyarakat...", options: ["Menerima bantuan secara terus-menerus", "Menjadi mandiri dan mampu menolong dirinya sendiri", "Bergantung pada perusahaan pemberi bantuan", "Hanya menerima bantuan fisik"], answer: 1, source: "Materi CSR - Budi Sulistyowati", reason: "Community development bertujuan menjadikan masyarakat mandiri." },
+        { question: "Kemiskinan yang diukur berdasarkan ketidakmampuan seseorang memenuhi kebutuhan dasar minimum disebut...", options: ["Kemiskinan Relatif", "Kemiskinan Subjektif", "Kemiskinan Absolut", "Kemiskinan Multidimensional"], answer: 2, source: "Materi Kemiskinan - LPEM", reason: "Kemiskinan absolut menggunakan garis kemiskinan (basic needs approach)." },
+        { question: "Menurut Robert Chambers, perangkap kemiskinan (deprivation trap) terdiri dari unsur-unsur berikut, KECUALI...", options: ["Kemiskinan itu sendiri", "Kelemahan fisik", "Kekayaan berlimpah", "Kerentanan dan ketidakberdayaan"], answer: 2, source: "Materi Kemiskinan - LPEM", reason: "Chambers menyebut 5 unsur: poverty, physical weakness, isolation, vulnerability, powerlessness. Kekayaan berlimpah bukan bagiannya." },
+        { question: "Indikator yang digunakan untuk mengukur ketimpangan pendapatan adalah...", options: ["Indeks Pembangunan Manusia", "Gini Ratio", "Tingkat Partisipasi Angkatan Kerja", "Angka Harapan Hidup"], answer: 1, source: "Materi Ekonomi - Ibu Thia", reason: "Gini Ratio mengukur ketimpangan pendapatan." },
+        { question: "Komponen yang diukur dalam Indeks Pembangunan Manusia (IPM) adalah...", options: ["Pendidikan, kesehatan, dan pendapatan", "Pendidikan, kesehatan, dan ketimpangan", "Kesehatan, pendapatan, dan pengangguran", "Pendidikan, pendapatan, dan pertumbuhan ekonomi"], answer: 0, source: "Materi Ekonomi - Ibu Thia", reason: "IPM terdiri dari dimensi kesehatan (AHH), pendidikan (HLS, RLS), dan pendapatan (PPP)." },
+        { question: "APM (Angka Partisipasi Murni) SMA/sederajat menunjukkan...", options: ["Jumlah murid SMA dibandingkan seluruh murid di semua jenjang pendidikan", "Jumlah murid SMA usia 16-18 tahun dibandingkan jumlah penduduk usia 16-18 tahun", "Jumlah murid SMA dibandingkan total penduduk", "Jumlah murid SMA dibandingkan jumlah penduduk usia 15 tahun ke atas"], answer: 1, source: "Materi Ekonomi - Ibu Thia", reason: "APM = murid usia ideal (16-18) / penduduk usia 16-18 × 100%." },
+        { question: "Menurut Amartya Sen, kemiskinan adalah...", options: ["Kurangnya pendapatan untuk memenuhi kebutuhan dasar", "Kurangnya kesempatan atau kebebasan untuk mengembangkan potensi penuh manusia", "Ketidakmampuan untuk bersaing di pasar kerja", "Rendahnya tingkat pendidikan formal"], answer: 1, source: "Materi Kemiskinan - LPEM", reason: "Sen melihat kemiskinan sebagai kurangnya kapabilitas/kebebasan." },
+        { question: "Prinsip utama pembangunan sosial adalah...", options: ["Top-down", "Partisipatif", "Sentralistik", "Elitis"], answer: 1, source: "Materi Sosial - Ibu Didit", reason: "Pembangunan sosial mengedepankan partisipasi masyarakat." },
+        { question: "Salah satu ciri pembangunan sosial adalah...", options: ["Masyarakat berperan pasif sebagai penerima program", "Warga masyarakat berperan penting dalam setiap keputusan", "Proses pembangunan tidak melibatkan masyarakat", "Keputusan pembangunan ditentukan sepenuhnya oleh pemerintah"], answer: 1, source: "Materi Sosial - Ibu Didit", reason: "Masyarakat berperan dalam setiap keputusan." },
+        { question: "Teknik PRA yang digunakan untuk melihat hubungan masyarakat dengan berbagai lembaga disebut...", options: ["Kalender musim", "Diagram Venn", "Transek", "Peta desa"], answer: 1, source: "Materi PRA - Partisipatory Rural Appraisal", reason: "Diagram Venn menggambarkan hubungan kelembagaan." },
+        { question: "Pendekatan kualitatif dalam penelitian sosial bersifat...", options: ["Induktif dan mengembangkan konsep dari pola-pola yang ada di masyarakat", "Deduktif dan berangkat dari hipotesis", "Kuantitatif dan terstruktur", "Statistik dan generalis"], answer: 0, source: "Materi Kualitatif - Fournawati", reason: "Kualitatif bersifat induktif (grounded research)." },
+        { question: "Dalam metode kualitatif, triangulasi data berarti...", options: ["Menggunakan satu sumber data saja", "Menggunakan berbagai sumber data untuk verifikasi", "Menggunakan data sekunder saja", "Mengabaikan data primer"], answer: 1, source: "Materi Kualitatif - Fournawati", reason: "Triangulasi menggabungkan berbagai sumber untuk validitas." },
+        { question: "Program pro-poor adalah program yang...", options: ["Menguntungkan kelompok kaya", "Menyasar akar kemiskinan dan orang miskin mendapat perhatian khusus", "Hanya berfokus pada pertumbuhan ekonomi", "Tidak melibatkan masyarakat miskin"], answer: 1, source: "Materi Kemiskinan - LPEM", reason: "Pro-poor berfokus pada pengentasan kemiskinan dan pemberdayaan." },
+        { question: "Dalam perencanaan pembangunan, masalah sosial didefinisikan sebagai...", options: ["Masalah individu yang tidak berdampak pada masyarakat", "Kondisi yang oleh sebagian orang dianggap sebagai penyimpangan dari norma-norma sosial", "Masalah yang hanya terjadi di perkotaan", "Masalah yang tidak memerlukan pendekatan kolektif"], answer: 1, source: "Materi Masalah Sosial - Irwan Hidayana", reason: "Masalah sosial adalah penyimpangan dari norma sosial yang diakui masyarakat." },
+        { question: "Tahapan dalam identifikasi masalah menurut materi pembekalan adalah...", options: ["Identifikasi masalah umum, identifikasi akar masalah, membuat alternatif solusi, memilih solusi terbaik", "Identifikasi masalah, implementasi, evaluasi", "Pemetaan sosial, identifikasi masalah, action plan", "Identifikasi masalah, monitoring, evaluasi"], answer: 0, source: "Materi Identifikasi Masalah - Didit Sulistyowati", reason: "Urutan: masalah umum → akar masalah → alternatif → solusi terbaik." },
+        { question: "Metode PRA yang digunakan untuk menggambarkan arus dan hubungan antar pihak dalam suatu sistem pemasaran disebut...", options: ["Kalender musim", "Diagram alur", "Transek", "Diagram Venn"], answer: 1, source: "Materi PRA", reason: "Diagram alur menggambarkan aliran komoditas dan hubungan antar pelaku." },
+        { question: "Prinsip \"Do No Harm\" dalam program pro-poor berarti...", options: ["Program harus memberikan keuntungan maksimal", "Proses untuk menghindari atau mengurangi potensi dampak negatif dari intervensi pembangunan", "Program harus dilakukan dengan cepat", "Program harus menggunakan teknologi tinggi"], answer: 1, source: "Materi Kemiskinan - LPEM", reason: "Do No Harm menghindari efek negatif intervensi." },
+        { question: "Tujuan pembangunan sosial menurut DuBois & Miley adalah...", options: ["Meningkatkan pertumbuhan ekonomi", "Proses perubahan sosial yang terencana untuk mengangkat kesejahteraan penduduk secara menyeluruh", "Mewujudkan industrialisasi", "Meningkatkan ekspor nasional"], answer: 1, source: "Materi Sosial - Fournawati", reason: "Pembangunan sosial adalah perubahan sosial terencana untuk kesejahteraan." },
+
+        // --- SPASIAL DAN TATA RUANG (65-85) ---
+        { question: "Berdasarkan UU No. 26 Tahun 2007, ruang adalah...", options: ["Hanya ruang darat dan ruang laut", "Wadah yang meliputi ruang darat, ruang laut, dan ruang udara, termasuk ruang di dalam bumi", "Hanya ruang di atas permukaan bumi", "Wilayah administratif suatu daerah"], answer: 1, source: "UU No. 26 Tahun 2007", reason: "Ruang mencakup darat, laut, udara, dan di dalam bumi." },
+        { question: "Rencana Detail Tata Ruang (RDTR) kota disusun dengan skala peta...", options: ["1 : 5.000", "1 : 10.000", "1 : 25.000", "1 : 50.000"], answer: 0, source: "PP No. 8 Tahun 2013", reason: "RDTR skala 1:5.000." },
+        { question: "Kawasan perkotaan yang berfungsi untuk melayani kegiatan skala internasional, nasional, atau beberapa provinsi disebut...", options: ["Pusat Kegiatan Wilayah (PKW)", "Pusat Kegiatan Lokal (PKL)", "Pusat Kegiatan Nasional (PKN)", "Pusat Kegiatan Strategis Nasional (PKSN)"], answer: 2, source: "PP No. 13 Tahun 2017", reason: "PKN melayani skala internasional, nasional, atau beberapa provinsi." },
+        { question: "Kesesuaian Kegiatan Pemanfaatan Ruang (KKPR) yang diterbitkan tanpa penilaian dan tidak dikenakan PNBP disebut...", options: ["PKKPR", "KKKPR", "Izin Lokasi", "PBG"], answer: 1, source: "Materi Spasial - Binsar", reason: "KKKPR (Konfirmasi) tanpa penilaian, PKKPR dengan penilaian." },
+        { question: "Berdasarkan UU Cipta Kerja, izin usaha berbasis risiko diatur dalam...", options: ["PP 15/2010", "PP 21/2021", "PP 5/2021", "PP 13/2017"], answer: 2, source: "Materi Spasial - Binsar", reason: "PP 5/2021 mengatur OSS berbasis risiko." },
+        { question: "Yang dimaksud dengan struktur ruang dalam penataan ruang adalah...", options: ["Distribusi peruntukan ruang untuk fungsi lindung dan budidaya", "Susunan pusat permukiman dan sistem jaringan prasarana dan sarana yang memiliki hubungan fungsional", "Rencana detail tata ruang suatu wilayah", "Peta penggunaan lahan suatu daerah"], answer: 1, source: "UU No. 26 Tahun 2007", reason: "Struktur ruang = pusat permukiman + jaringan prasarana." },
+        { question: "Pola ruang adalah...", options: ["Susunan pusat permukiman dan sistem jaringan prasarana", "Distribusi peruntukan ruang dalam suatu wilayah yang meliputi peruntukan ruang untuk fungsi lindung dan fungsi budidaya", "Rencana pembangunan infrastruktur", "Sistem transportasi wilayah"], answer: 1, source: "UU No. 26 Tahun 2007", reason: "Pola ruang = distribusi peruntukan lindung dan budidaya." },
+        { question: "Berdasarkan PP 13/2017, kawasan metropolitan adalah kawasan perkotaan dengan jumlah penduduk paling sedikit...", options: ["500.000 jiwa", "1.000.000 jiwa", "2.000.000 jiwa", "5.000.000 jiwa"], answer: 1, source: "PP No. 13 Tahun 2017", reason: "Metropolitan minimal 1 juta jiwa." },
+        { question: "Peraturan zonasi dalam RDTR memuat ketentuan tentang...", options: ["Hanya kegiatan yang diperbolehkan", "Persyaratan pemanfaatan ruang dan ketentuan pengendaliannya", "Harga tanah di setiap zona", "Jumlah penduduk di setiap zona"], answer: 1, source: "Materi Spasial - Binsar", reason: "Zonasi mengatur persyaratan dan pengendalian pemanfaatan ruang." },
+        { question: "Dasar hukum penataan ruang wilayah provinsi, kabupaten, dan kota adalah...", options: ["Peraturan Pemerintah", "Peraturan Daerah (Perda)", "Peraturan Menteri", "Keputusan Presiden"], answer: 1, source: "UU No. 26 Tahun 2007", reason: "RTRW ditetapkan dengan Perda." },
+        { question: "RTRW dapat ditinjau kembali dalam jangka waktu...", options: ["Setiap 1 tahun", "Setiap 5 tahun", "Kurang atau maksimum 5 tahun", "Setiap 10 tahun"], answer: 2, source: "UU No. 26 Tahun 2007", reason: "RTRW ditinjau ulang maksimal 5 tahun sekali." },
+        { question: "Bentuk struktur ruang yang terdiri dari satu pusat dan beberapa sub pusat yang tidak saling terhubung disebut...", options: ["Multi nodal", "Multi-centered", "Mono-centered", "Non-centered"], answer: 2, source: "Materi Spasial - Binsar", reason: "Mono-centered: satu pusat utama." },
+        { question: "Kawasan strategis provinsi adalah wilayah yang penataan ruangnya diprioritaskan karena...", options: ["Memiliki potensi ekonomi terbesar", "Mempunyai pengaruh sangat penting dalam lingkup provinsi terhadap ekonomi, sosial, budaya, dan/atau lingkungan", "Merupakan ibu kota provinsi", "Memiliki jumlah penduduk terbanyak"], answer: 1, source: "Materi Spasial - Binsar", reason: "KSP berdampak penting di tingkat provinsi." },
+        { question: "Persetujuan Bangunan Gedung (PBG) adalah perizinan yang diberikan kepada pemilik bangunan gedung untuk...", options: ["Membangun baru, mengubah, memperluas, mengurangi, dan/atau merawat bangunan gedung", "Menjual bangunan gedung", "Menyewakan bangunan gedung", "Menghancurkan bangunan gedung"], answer: 0, source: "Materi Spasial - Binsar", reason: "PBG untuk pembangunan/perubahan bangunan." },
+        { question: "Forum Penataan Ruang (FPR) Kabupaten/Kota dibentuk berdasarkan...", options: ["UU No. 26 Tahun 2007", "Permen ATR/BPN No. 9 Tahun 2022", "PP No. 21 Tahun 2021", "UU No. 11 Tahun 2020"], answer: 1, source: "Materi Spasial - Binsar", reason: "Permen ATR/BPN No. 9 Tahun 2022." },
+        { question: "Aspek lingkungan dalam penataan ruang berkaitan dengan...", options: ["Kajian Lingkungan Hidup Strategis (KLHS)", "Analisis dampak ekonomi", "Studi kelayakan bisnis", "Analisis pasar properti"], answer: 0, source: "Materi Spasial - Binsar", reason: "KLHS adalah instrumen lingkungan dalam penataan ruang." },
+        { question: "Rencana Tata Ruang Wilayah Nasional (RTRWN) disusun dengan skala peta...", options: ["1 : 5.000", "1 : 25.000", "1 : 250.000", "1 : 1.000.000"], answer: 2, source: "PP No. 8 Tahun 2013", reason: "RTRWN skala 1:250.000." },
+        { question: "Muatan RTRW Kabupaten/Kota meliputi, KECUALI...", options: ["Tujuan, kebijakan, dan strategi penataan ruang wilayah", "Rencana struktur ruang wilayah", "Rencana pola ruang wilayah", "Rencana anggaran pendapatan dan belanja daerah"], answer: 3, source: "UU No. 26 Tahun 2007", reason: "APBD bukan muatan RTRW." },
+        { question: "Pusat Kegiatan Lokal (PKL) adalah kawasan perkotaan yang berfungsi untuk melayani kegiatan skala...", options: ["Internasional", "Nasional", "Provinsi", "Kabupaten/kota atau beberapa kecamatan"], answer: 3, source: "PP No. 13 Tahun 2017", reason: "PKL skala kabupaten/kota atau kecamatan." },
+        { question: "Bentuk struktur ruang yang terdiri dari beberapa pusat dan sub pusat yang saling terhubung disebut...", options: ["Mono-centered", "Multi-centered", "Non-centered", "Linier"], answer: 1, source: "Materi Spasial - Binsar", reason: "Multi-centered: beberapa pusat yang saling terhubung." },
+        { question: "KKPR berfungsi sebagai...", options: ["Acuan pemanfaatan ruang dan acuan administrasi pertanahan", "Izin mendirikan bangunan", "Izin usaha industri", "Sertifikat kepemilikan tanah"], answer: 0, source: "Materi Spasial - Binsar", reason: "KKPR sebagai acuan pemanfaatan ruang dan pertanahan." },
+
+        // --- TEKNIS PERENCANAAN DAN IDENTIFIKASI MASALAH (86-105) ---
+        { question: "Kata kunci di dalam definisi perencanaan adalah...", options: ["Proses-pilihan-masa depan-sumber daya", "Kegiatan-pilihan-masa depan-sumber daya", "Proses-tindakan masa depan-pilihan-sumber daya", "Pilihan-sumber daya-tindakan-masa depan"], answer: 0, source: "Materi Teknis - Guspika", reason: "Perencanaan: proses, pilihan, masa depan, sumber daya." },
+        { question: "Peran Perencana Ahli Pertama dalam kegiatan perencanaan adalah...", options: ["Menyusun kebijakan strategis nasional", "Mengidentifikasi dan merumuskan permasalahan; inventarisasi dan identifikasi data", "Mengarahkan pelaksanaan program", "Menilai hasil akhir pembangunan"], answer: 1, source: "PermenPAN-RB No. 4 Tahun 2020", reason: "Tugas utama: identifikasi masalah dan pengumpulan data." },
+        { question: "Problem statement yang baik dalam perencanaan harus...", options: ["Berbentuk kalimat tanya", "Didukung data dan fakta yang valid", "Langsung memberikan solusi", "Bersifat umum dan tidak spesifik"], answer: 1, source: "Materi Teknis - Guspika", reason: "Problem statement harus didukung data/fakta." },
+        { question: "Diagram tulang ikan (fishbone diagram) digunakan untuk...", options: ["Menemukan faktor penyebab yang mungkin berpengaruh terhadap akibat yang muncul", "Menggambarkan struktur organisasi", "Menyusun jadwal kegiatan", "Mengukur kinerja program"], answer: 0, source: "Materi Identifikasi Masalah - Didit Sulistyowati", reason: "Fishbone diagram menganalisis akar penyebab." },
+        { question: "Menurut Steve Jobs, \"Jika Anda mendefinisikan masalahnya dengan benar, Anda...\"", options: ["Akan langsung menemukan solusinya", "Hampir mendapatkan solusinya", "Tidak perlu lagi mencari solusi", "Akan kesulitan menemukan solusi"], answer: 1, source: "Materi Teknis - Guspika", reason: "Kutipan: 'You almost have the solution'." },
+        { question: "Indikator kinerja jabatan Perencana Ahli Pertama antara lain...", options: ["Hasil analisis kebijakan strategis dengan kualitas level 4", "Hasil pengumpulan data perencanaan pembangunan dengan kualitas level 2", "Hasil evaluasi program nasional dengan kualitas level 3", "Hasil koordinasi antar kementerian dengan kualitas level 4"], answer: 1, source: "PermenPAN-RB No. 4 Tahun 2020", reason: "Perencana Ahli Pertama memiliki kualitas level 2 dalam pengumpulan data." },
+        { question: "Metode 5 Whys digunakan untuk...", options: ["Mengumpulkan data kuantitatif", "Menemukan akar penyebab suatu masalah", "Menyusun rencana aksi", "Mengevaluasi hasil program"], answer: 1, source: "Materi Teknis - Guspika", reason: "5 Whys adalah teknik root cause analysis." },
+        { question: "Salah satu karakter Perencana Ahli Pertama adalah...", options: ["Tanggap dan sigap untuk mendukung proses perencanaan pembangunan", "Mengambil keputusan tanpa data", "Bekerja secara individual tanpa koordinasi", "Menunggu instruksi atasan tanpa inisiatif"], answer: 0, source: "PermenPAN-RB No. 4 Tahun 2020", reason: "Karakter: tanggap dan sigap." },
+        { question: "Dalam menyusun perencanaan, hal yang harus dihindari dalam problem statement adalah...", options: ["Menggunakan kalimat tanya seperti \"Bagaimanakah hubungan...\"", "Menggunakan data dan fakta yang valid", "Menyebutkan situasi kesenjangan antara harapan dan kenyataan", "Menggambarkan situasi yang tidak diinginkan"], answer: 0, source: "Materi Teknis - Guspika", reason: "Problem statement tidak boleh berupa kalimat tanya." },
+        { question: "Tahapan setelah identifikasi akar permasalahan dalam perencanaan adalah...", options: ["Implementasi program", "Membuat beberapa alternatif solusi", "Monitoring dan evaluasi", "Penyusunan anggaran"], answer: 1, source: "Materi Identifikasi Masalah - Didit Sulistyowati", reason: "Setelah akar masalah, buat alternatif solusi." },
+        { question: "Perencana Ahli Pertama dalam menyusun dokumen rencana bertugas menyiapkan...", options: ["Kebijakan fiskal nasional", "Data dan fakta yang valid", "Anggaran belanja negara", "Peraturan perundang-undangan"], answer: 1, source: "PermenPAN-RB No. 4 Tahun 2020", reason: "Menyiapkan data dan fakta valid." },
+        { question: "Tugas Perencana Ahli Pertama dalam pengendalian rencana pembangunan adalah...", options: ["Menetapkan kebijakan baru", "Melakukan persiapan pengendalian dan evaluasi pelaksanaan rencana", "Mengganti seluruh program yang berjalan", "Menentukan anggaran setiap program"], answer: 1, source: "PermenPAN-RB No. 4 Tahun 2020", reason: "Persiapan pengendalian dan evaluasi." },
+        { question: "Dalam perencanaan, isu strategis didefinisikan sebagai...", options: ["Kabar angin yang tidak jelas kebenarannya", "Masalah kebijakan dalam konteks pembuatan kebijakan publik", "Rencana aksi jangka pendek", "Data statistik tahunan"], answer: 1, source: "Materi Teknis - Guspika", reason: "Isu strategis = masalah kebijakan publik." },
+        { question: "Pendekatan perencanaan yang aliran prosesnya dari bawah ke atas dalam hirarki pemerintahan disebut...", options: ["Top-Down", "Bottom-Up", "Politik", "Teknokratik"], answer: 1, source: "UU No. 25 Tahun 2004", reason: "Bottom-Up berasal dari usulan masyarakat/daerah." },
+        { question: "Hasil pengolahan data oleh Perencana Ahli Pertama dapat berupa output antara lain...", options: ["Bab/Sub-bab Latar Belakang atau Pendahuluan dari suatu kajian", "Kebijakan strategis nasional", "Peraturan perundang-undangan", "Anggaran belanja negara"], answer: 0, source: "Materi Teknis - Guspika", reason: "Output berupa bab pendahuluan/latar belakang." },
+        { question: "Dalam metode kualitatif, informan kunci adalah...", options: ["Orang yang dipilih secara acak", "Orang yang cukup lama dan menyatu dengan kegiatan yang menjadi informasi", "Orang yang memiliki jabatan tertinggi di daerah", "Orang yang diambil dari data sekunder"], answer: 1, source: "Materi Kualitatif - Fournawati", reason: "Informan kunci terlibat langsung dan memahami konteks." },
+        { question: "Snowball sampling dalam penelitian kualitatif adalah teknik...", options: ["Pemilihan sampel secara acak", "Pemilihan sampel awal kemudian dilanjutkan secara berantai untuk memperluas informasi", "Pemilihan sampel berdasarkan kuota", "Pemilihan sampel berdasarkan wilayah"], answer: 1, source: "Materi Kualitatif - Fournawati", reason: "Snowball: sampel awal lalu berkembang berantai." },
+        { question: "Kompetensi Perencana Pembangunan Berbasis Ruang yang pertama adalah...", options: ["Menganalisis data kondisi eksisting bidang spasial", "Memahami konsep dan regulasi perencanaan dan penganggaran berbasis ruang", "Menyiapkan masukan untuk rumusan alternatif rencana", "Menyiapkan masukan untuk kegiatan pemantauan"], answer: 1, source: "Materi Spasial - Binsar", reason: "Pertama: memahami konsep dan regulasi." },
+        { question: "Berdasarkan peraturan, RTRW dapat direvisi apabila lahan pertanian telah berubah menjadi lahan non pertanian sebesar...", options: ["0 – 4%", "5 – 9%", "10 – 19%", "20 – 24%"], answer: 2, source: "Materi Spasial - Binsar", reason: "Revisi RTRW jika konversi lahan pertanian ≥ 10-19%." },
+        { question: "Sertifikat Laik Fungsi (SLF) adalah...", options: ["Izin mendirikan bangunan", "Sertifikat yang menyatakan kelayakan fungsi bangunan gedung sebelum dapat dimanfaatkan", "Sertifikat kepemilikan tanah", "Izin usaha industri"], answer: 1, source: "Materi Spasial - Binsar", reason: "SLF menyatakan kelayakan fungsi bangunan." }
+    ];
+
+    // ============================================================
+    //  STATE
+    // ============================================================
+    let currentUser = { nama: '', nip: '' };
+    let currentQuestions = [];
+    let userAnswers = [];
+    let currentIndex = 0;
+    let usedIndices = JSON.parse(sessionStorage.getItem('usedIndices') || '[]');
+
+    const TOTAL_DISPLAY = 70;
+    const TOTAL_QUESTIONS = ALL_QUESTIONS.length;
+
+    // DOM refs
+    const loginArea = document.getElementById('loginArea');
+    const welcomeArea = document.getElementById('welcomeArea');
+    const quizArea = document.getElementById('quizArea');
+    const resultArea = document.getElementById('resultArea');
+    const reviewArea = document.getElementById('reviewArea');
+    const loginForm = document.getElementById('loginForm');
+    const loginError = document.getElementById('loginError');
+    const namaInput = document.getElementById('namaInput');
+    const nipInput = document.getElementById('nipInput');
+    const passwordInput = document.getElementById('passwordInput');
+    const displayNama = document.getElementById('displayNama');
+    const displayNip = document.getElementById('displayNip');
+    const btnStart = document.getElementById('btnStart');
+    const questionNumber = document.getElementById('questionNumber');
+    const questionText = document.getElementById('questionText');
+    const optionsContainer = document.getElementById('optionsContainer');
+    const navGrid = document.getElementById('navGrid');
+    const btnPrev = document.getElementById('btnPrev');
+    const btnNext = document.getElementById('btnNext');
+    const btnSubmit = document.getElementById('btnSubmit');
+    const btnBack = document.getElementById('btnBackFromResult');
+    const btnReview = document.getElementById('btnReview');
+    const btnBackFromReview = document.getElementById('btnBackFromReview');
+    const scoreDisplay = document.getElementById('scoreDisplay');
+    const scoreDetail = document.getElementById('scoreDetail');
+    const timerDisplay = document.getElementById('timerDisplay');
+
+    // Review DOM
+    const reviewQuestionNumber = document.getElementById('reviewQuestionNumber');
+    const reviewStatusBadge = document.getElementById('reviewStatusBadge');
+    const reviewQuestionText = document.getElementById('reviewQuestionText');
+    const reviewOptionsContainer = document.getElementById('reviewOptionsContainer');
+    const reviewSource = document.getElementById('reviewSource');
+    const reviewReason = document.getElementById('reviewReason');
+    const reviewNavGrid = document.getElementById('reviewNavGrid');
+
+    let timerInterval = null;
+    let secondsLeft = 7200;
+    let reviewIndex = 0; // untuk navigasi review
+    let reviewCorrect = 0;
+    let reviewWrong = 0;
+    let reviewUnanswered = 0;
+
+    // ============================================================
+    //  FUNGSI
+    // ============================================================
+    function getRandomQuestions(count) {
+        let available = [];
+        for (let i = 0; i < TOTAL_QUESTIONS; i++) {
+            if (!usedIndices.includes(i)) available.push(i);
+        }
+        if (available.length < count) {
+            usedIndices = [];
+            sessionStorage.setItem('usedIndices', JSON.stringify(usedIndices));
+            available = ALL_QUESTIONS.map((_, i) => i);
+        }
+        const shuffled = available.sort(() => Math.random() - 0.5);
+        const selected = shuffled.slice(0, count);
+        usedIndices.push(...selected);
+        sessionStorage.setItem('usedIndices', JSON.stringify(usedIndices));
+        return selected.map(idx => ({ ...ALL_QUESTIONS[idx], originalIndex: idx }));
+    }
+
+    function startQuiz() {
+        if (timerInterval) clearInterval(timerInterval);
+        secondsLeft = 7200;
+        updateTimerDisplay();
+
+        currentQuestions = getRandomQuestions(TOTAL_DISPLAY);
+        userAnswers = new Array(TOTAL_DISPLAY).fill(-1);
+        currentIndex = 0;
+
+        renderQuestion();
+        renderNav();
+        showQuiz();
+        startTimer();
+    }
+
+    function renderQuestion() {
+        const q = currentQuestions[currentIndex];
+        if (!q) return;
+        questionNumber.textContent = `Soal ${currentIndex + 1} / ${TOTAL_DISPLAY}`;
+        questionText.textContent = q.question;
+        optionsContainer.innerHTML = '';
+        q.options.forEach((opt, idx) => {
+            const label = document.createElement('label');
+            const radio = document.createElement('input');
+            radio.type = 'radio';
+            radio.name = 'question';
+            radio.value = idx;
+            radio.checked = (userAnswers[currentIndex] === idx);
+            radio.addEventListener('change', () => {
+                userAnswers[currentIndex] = parseInt(radio.value);
+                renderNav();
+                updateOptionsHighlight();
+            });
+            label.appendChild(radio);
+            label.appendChild(document.createTextNode(' ' + opt));
+            optionsContainer.appendChild(label);
+        });
+        updateOptionsHighlight();
+        renderNav();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateOptionsHighlight() {
+        const labels = optionsContainer.querySelectorAll('label');
+        labels.forEach((label, idx) => {
+            label.classList.toggle('selected', userAnswers[currentIndex] === idx);
+        });
+    }
+
+    function renderNav() {
+        navGrid.innerHTML = '';
+        for (let i = 0; i < TOTAL_DISPLAY; i++) {
+            const btn = document.createElement('button');
+            btn.textContent = i + 1;
+            if (i === currentIndex) btn.classList.add('active');
+            if (userAnswers[i] !== -1) btn.classList.add('answered');
+            btn.addEventListener('click', () => {
+                currentIndex = i;
+                renderQuestion();
+            });
+            navGrid.appendChild(btn);
+        }
+    }
+
+    function showQuiz() {
+        loginArea.style.display = 'none';
+        welcomeArea.style.display = 'none';
+        quizArea.style.display = 'block';
+        resultArea.style.display = 'none';
+        reviewArea.style.display = 'none';
+    }
+
+    function showWelcome() {
+        loginArea.style.display = 'none';
+        welcomeArea.style.display = 'block';
+        quizArea.style.display = 'none';
+        resultArea.style.display = 'none';
+        reviewArea.style.display = 'none';
+        if (timerInterval) clearInterval(timerInterval);
+        timerDisplay.textContent = '⏱ 120:00';
+        timerDisplay.style.color = '#e67e22';
+    }
+
+    function showResult() {
+        quizArea.style.display = 'none';
+        resultArea.style.display = 'block';
+        reviewArea.style.display = 'none';
+        if (timerInterval) clearInterval(timerInterval);
+        timerDisplay.textContent = '⏱ Selesai';
+
+        // Hitung skor
+        let correct = 0, wrong = 0, unanswered = 0;
+        for (let i = 0; i < TOTAL_DISPLAY; i++) {
+            if (userAnswers[i] === -1) unanswered++;
+            else if (userAnswers[i] === currentQuestions[i].answer) correct++;
+            else wrong++;
+        }
+        reviewCorrect = correct;
+        reviewWrong = wrong;
+        reviewUnanswered = unanswered;
+
+        scoreDisplay.textContent = `${correct} / ${TOTAL_DISPLAY}`;
+        scoreDetail.innerHTML = `
+            <span class="score-correct">✅ Benar: ${correct}</span>
+            <span class="score-wrong">❌ Salah: ${wrong}</span>
+            <span class="score-unanswered">⬜ Tidak dijawab: ${unanswered}</span>
+            <span style="font-weight:700; color:#0b3b5c; margin-left:10px;">Nilai: ${Math.round(correct/TOTAL_DISPLAY*100)}</span>
+        `;
+    }
+
+    function showReview() {
+        resultArea.style.display = 'none';
+        reviewArea.style.display = 'block';
+        reviewIndex = 0;
+        renderReviewQuestion();
+        renderReviewNav();
+    }
+
+    function renderReviewQuestion() {
+        if (reviewIndex >= TOTAL_DISPLAY) reviewIndex = 0;
+        const q = currentQuestions[reviewIndex];
+        const userAns = userAnswers[reviewIndex];
+        const isCorrect = (userAns === q.answer);
+        const isUnanswered = (userAns === -1);
+
+        reviewQuestionNumber.textContent = `Soal ${reviewIndex + 1} / ${TOTAL_DISPLAY}`;
+        reviewQuestionText.textContent = q.question;
+
+        let badgeText = '';
+        let badgeClass = '';
+        if (isUnanswered) { badgeText = '⬜ Tidak dijawab'; badgeClass = 'badge-unanswered'; }
+        else if (isCorrect) { badgeText = '✅ Jawaban Benar'; badgeClass = 'badge-correct'; }
+        else { badgeText = '❌ Jawaban Salah'; badgeClass = 'badge-wrong'; }
+        reviewStatusBadge.textContent = badgeText;
+        reviewStatusBadge.className = 'status-badge ' + badgeClass;
+
+        reviewOptionsContainer.innerHTML = '';
+        q.options.forEach((opt, idx) => {
+            const label = document.createElement('label');
+            const radio = document.createElement('input');
+            radio.type = 'radio';
+            radio.name = 'review';
+            radio.disabled = true;
+            radio.checked = (userAns === idx);
+            label.appendChild(radio);
+            label.appendChild(document.createTextNode(' ' + opt));
+            // Warna
+            if (idx === q.answer) label.classList.add('correct-answer');
+            else if (userAns === idx && userAns !== q.answer) label.classList.add('wrong-answer');
+            else if (userAns === -1 && idx === q.answer) label.classList.add('correct-answer');
+            reviewOptionsContainer.appendChild(label);
+        });
+
+        reviewSource.textContent = q.source || 'BAPPENAS/Pusbindiklatren';
+        reviewReason.textContent = q.reason || 'Lihat materi referensi.';
+
+        renderReviewNav();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderReviewNav() {
+        reviewNavGrid.innerHTML = '';
+        for (let i = 0; i < TOTAL_DISPLAY; i++) {
+            const btn = document.createElement('button');
+            btn.textContent = i + 1;
+            if (i === reviewIndex) btn.classList.add('active-review');
+            const ans = userAnswers[i];
+            if (ans === -1) btn.style.background = '#f59e0b';
+            else if (ans === currentQuestions[i].answer) btn.style.background = '#10b981';
+            else btn.style.background = '#ef4444';
+            btn.style.color = 'white';
+            btn.addEventListener('click', () => {
+                reviewIndex = i;
+                renderReviewQuestion();
+            });
+            reviewNavGrid.appendChild(btn);
+        }
+    }
+
+    function startTimer() {
+        if (timerInterval) clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+            secondsLeft--;
+            updateTimerDisplay();
+            if (secondsLeft <= 0) {
+                clearInterval(timerInterval);
+                submitQuiz();
+            }
+        }, 1000);
+    }
+
+    function updateTimerDisplay() {
+        const mins = Math.floor(secondsLeft / 60);
+        const secs = secondsLeft % 60;
+        timerDisplay.textContent = `⏱ ${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
+        timerDisplay.style.color = secondsLeft < 300 ? '#e74c3c' : '#e67e22';
+    }
+
+    function submitQuiz() {
+        if (timerInterval) clearInterval(timerInterval);
+        showResult();
+    }
+
+    function resetToWelcome() {
+        showWelcome();
+    }
+
+    // ============================================================
+    //  EVENT LISTENERS
+    // ============================================================
+    loginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const password = passwordInput.value.trim();
+        if (password !== 'latihan') {
+            loginError.style.display = 'block';
+            return;
+        }
+        loginError.style.display = 'none';
+        const nama = namaInput.value.trim() || 'Pengguna';
+        const nip = nipInput.value.trim() || '-';
+        currentUser.nama = nama;
+        currentUser.nip = nip;
+        displayNama.textContent = nama;
+        displayNip.textContent = nip;
+        showWelcome();
+    });
+
+    btnStart.addEventListener('click', startQuiz);
+
+    btnPrev.addEventListener('click', () => {
+        if (currentIndex > 0) {
+            currentIndex--;
+            renderQuestion();
+        }
+    });
+
+    btnNext.addEventListener('click', () => {
+        if (currentIndex < TOTAL_DISPLAY - 1) {
+            currentIndex++;
+            renderQuestion();
+        }
+    });
+
+    btnSubmit.addEventListener('click', () => {
+        if (confirm('Anda yakin ingin menyelesaikan latihan?')) {
+            submitQuiz();
+        }
+    });
+
+    btnBack.addEventListener('click', resetToWelcome);
+    btnReview.addEventListener('click', showReview);
+    btnBackFromReview.addEventListener('click', () => {
+        reviewArea.style.display = 'none';
+        resultArea.style.display = 'block';
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (quizArea.style.display === 'block') {
+            if (e.key === 'ArrowLeft') btnPrev.click();
+            else if (e.key === 'ArrowRight') btnNext.click();
+        }
+        if (reviewArea.style.display === 'block') {
+            if (e.key === 'ArrowLeft' && reviewIndex > 0) { reviewIndex--; renderReviewQuestion(); }
+            else if (e.key === 'ArrowRight' && reviewIndex < TOTAL_DISPLAY - 1) { reviewIndex++; renderReviewQuestion(); }
+        }
+    });
+
+    // Inisialisasi
+    loginArea.style.display = 'block';
+    welcomeArea.style.display = 'none';
+    quizArea.style.display = 'none';
+    resultArea.style.display = 'none';
+    reviewArea.style.display = 'none';
+</script>
+</body>
+</html>
